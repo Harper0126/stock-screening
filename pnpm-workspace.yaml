@@ -2,6 +2,14 @@ packages:
   - "apps/*"
   - "packages/*"
 
+# better-sqlite3@13 自带全平台预编译二进制，无需 node-gyp 编译
+ignoredBuiltDependencies:
+  - better-sqlite3
+
+onlyBuiltDependencies:
+  - esbuild
+  - "@duckdb/node-bindings"
+
 # 跨包共享依赖的单一版本来源。各包用 "catalog:" 引用，避免版本漂移。
 # typescript 固定在 6.0.x：typescript-eslint 8.x 只支持 <6.1（TS 7 原生编译器暂不兼容）。
 catalog:

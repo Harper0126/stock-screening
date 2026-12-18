@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Hono：鉴权、REST、对话 Agent、托管前端构建产物（对外唯一端口）",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
+    "dev": "node --watch --import tsx src/main.ts",
     "start": "tsx src/main.ts",
     "typecheck": "tsc -p tsconfig.json"
   },

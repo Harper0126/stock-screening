@@ -8,6 +8,7 @@
 import type { Market, PitDatasetId } from "@ivan/core";
 import { csindexAdapter } from "./adapters/csindex.ts";
 import { eastmoneyAdapter } from "./adapters/eastmoney.ts";
+import { sinaAdapter } from "./adapters/sina.ts";
 import { tencentAdapter } from "./adapters/tencent.ts";
 import type { Capability, SourceAdapter, SourceId } from "./types.ts";
 
@@ -15,6 +16,7 @@ export const ADAPTERS: Record<SourceId, SourceAdapter> = {
   eastmoney: eastmoneyAdapter,
   tencent: tencentAdapter,
   csindex: csindexAdapter,
+  sina: sinaAdapter,
 };
 
 export const DEFAULT_CHAINS: Record<Capability, Record<Market, readonly SourceId[]>> = {
@@ -62,12 +64,12 @@ function samePermutation(a: readonly string[], b: readonly string[]): boolean {
   return x.every((v, i) => v === y[i]);
 }
 
-/** 显式单一来源（KLINE_SOURCE，去空格、不分大小写）：eastmoney | tencent，其余（含 auto、没设）为 null */
+/** 显式单一来源（KLINE_SOURCE，去空格、不分大小写）：eastmoney | tencent | sina，其余（含 auto、没设）为 null */
 export function klineSingleSource(
   env: Record<string, string | undefined> = process.env,
-): "eastmoney" | "tencent" | null {
+): "eastmoney" | "tencent" | "sina" | null {
   const v = env.KLINE_SOURCE?.trim().toLowerCase();
-  return v === "eastmoney" || v === "tencent" ? v : null;
+  return v === "eastmoney" || v === "tencent" || v === "sina" ? v : null;
 }
 
 /**
@@ -82,7 +84,9 @@ export function resolveChain(
   const def = DEFAULT_CHAINS[cap][market];
   const single = env.KLINE_SOURCE?.trim().toLowerCase();
   if ((cap === "bars" || cap === "index") && single && single !== "auto") {
-    if (single === "eastmoney" || single === "tencent") return chainOf(cap, market, [single], true);
+    if (single === "eastmoney" || single === "tencent" || (single === "sina" && market === "A")) {
+      return chainOf(cap, market, [single], true);
+    }
     log?.(`${INVALID_CHAIN_TEXT}（KLINE_SOURCE=${env.KLINE_SOURCE}）`);
   }
   const key = `IVAN_CHAIN_${cap.toUpperCase()}_${market}`;

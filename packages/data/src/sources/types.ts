@@ -9,7 +9,7 @@ import type { CanaryStatus, DateStr, Market, PitDatasetId } from "@ivan/core";
 import type { HttpLike } from "../http.ts";
 import type { KBar, Quote } from "./tencent.ts";
 
-export type SourceId = "eastmoney" | "tencent" | "csindex";
+export type SourceId = "eastmoney" | "tencent" | "csindex" | "sina";
 export type Capability = "bars" | "quotes" | "index" | "events";
 
 /**
@@ -171,11 +171,12 @@ export interface SourceAdapter {
   events?: Partial<Record<PitDatasetId, PitFetcher<unknown>>>;
 }
 
-/** 行级来源代码（bars_daily / index_bars / corp_actions 的 src 列）：em 东财、tx 腾讯日 K、txq 腾讯报价、csi 中证 */
-export type SrcCode = "em" | "tx" | "txq" | "csi";
+/** 行级来源代码（bars_daily / index_bars / corp_actions 的 src 列）：em 东财、tx 腾讯日 K、txq 腾讯报价、csi 中证、sn 新浪 */
+export type SrcCode = "em" | "tx" | "txq" | "csi" | "sn";
 
 export function srcCode(id: SourceId, cap: Capability): SrcCode {
   if (id === "eastmoney") return "em";
   if (id === "csindex") return "csi";
+  if (id === "sina") return "sn";
   return cap === "quotes" ? "txq" : "tx";
 }

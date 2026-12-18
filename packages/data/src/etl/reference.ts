@@ -80,7 +80,9 @@ async function fetchIndex(
   if (def.source !== "etf") {
     // 价格指数走指数链（D72，默认东财在前、腾讯在后）；全收益指数只有中证官网一家
     const symOf: Partial<Record<SourceId, string>> =
-      def.source === "csindex" ? { csindex: def.id } : { eastmoney: def.id, tencent: def.tencentSym };
+      def.source === "csindex"
+        ? { csindex: def.id }
+        : { eastmoney: def.id, tencent: def.tencentSym, sina: def.tencentSym };
     const base =
       def.source === "csindex"
         ? chainOf("index", def.market, ["csindex"], true)

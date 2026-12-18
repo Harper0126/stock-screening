@@ -4,15 +4,17 @@
  * 生产环境推荐用 pm2：pm2 start ecosystem.config.cjs
  */
 import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const tsx = `${root}node_modules/.bin/tsx`;
+const require = createRequire(import.meta.url);
+const tsxCli = require.resolve("tsx/cli");
 const procs = [
   ["worker", "apps/worker/src/main.ts"],
   ["server", "apps/server/src/main.ts"],
 ].map(([name, entry]) => {
-  const p = spawn(tsx, [entry], {
+  const p = spawn(process.execPath, [tsxCli, entry], {
     cwd: root,
     stdio: ["ignore", "pipe", "pipe"],
     env: { ...process.env, NODE_ENV: "production" },

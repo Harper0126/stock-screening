@@ -54,13 +54,13 @@ export type BarRow = [
   ver: number | null,
 ];
 
-/** 日线来源：em 东财日 K、tx 腾讯日 K、txq 腾讯实时报价 */
-export type BarSource = "em" | "tx" | "txq";
+/** 日线来源：em 东财日 K、tx 腾讯日 K、txq 腾讯实时报价、sn 新浪日 K */
+export type BarSource = "em" | "tx" | "txq" | "sn";
 
 export interface FetchedBars {
   rows: BarRow[];
   actions: RefAction[];
-  source: "em" | "tx";
+  source: "em" | "tx" | "sn";
 }
 
 export function sourceCtx(ctx: EtlContext): SourceCtx {
@@ -94,11 +94,12 @@ async function fetchOnce(
   // 口径换算不成的在这里拒收（CaliberError），不入库
   const { raw, adj, actions } = toIvanBars(code, r.value);
   ctx.ledger?.record(code, r, "bars");
+  const sc = srcCode(r.servedBy, "bars");
   return {
     raw,
     adj,
     actions,
-    source: srcCode(r.servedBy, "bars") === "tx" ? "tx" : "em",
+    source: sc === "tx" ? "tx" : sc === "sn" ? "sn" : "em",
     volumeUnit: r.value.volumeUnit,
   };
 }
@@ -478,7 +479,7 @@ export async function backfillBars(
   let ok = 0;
   let failed = 0;
   let n = 0;
-  const sources: Record<FetchedBars["source"], number> = { em: 0, tx: 0 };
+  const sources: Record<FetchedBars["source"], number> = { em: 0, tx: 0, sn: 0 };
   await mapLimit(todo, opts.concurrency ?? 2, async (s) => {
     const from = s.list_date && s.list_date > opts.since ? s.list_date : opts.since;
     const to = s.delist_date ? addDays(s.delist_date, -1) : ctx.today;
@@ -494,8 +495,8 @@ export async function backfillBars(
       ctx.log(`日线失败 ${s.code}：${errMsg(e)}`);
     }
     n++;
-    if (n % 200 === 0 || n === todo.length) {
-      ctx.log(`日线 ${n}/${todo.length}（东财 ${sources.em}，腾讯 ${sources.tx}）`);
+    if (n % 50 === 0 || n === todo.length) {
+      ctx.log(`日线 ${n}/${todo.length}（东财 ${sources.em}，腾讯 ${sources.tx}，新浪 ${sources.sn}）`);
       ctx.progress?.(n / todo.length, `日线 ${n}/${todo.length}`);
     }
   });

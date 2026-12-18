@@ -23,8 +23,10 @@ export interface HttpConfig {
  * 日 K 一律串行、0.6 秒起；交易所与官方站点 0.3 秒；东财数据中心 0.1 秒。都带 0–50% 随机抖动。
  */
 export const DEFAULT_HOST_INTERVALS: Record<string, number> = {
-  "web.ifzq.gtimg.cn": 600,
-  "push2his.eastmoney.com": 600,
+  "web.ifzq.gtimg.cn": 1500,
+  "push2his.eastmoney.com": 1500,
+  "money.finance.sina.com.cn": 1000,
+  "finance.sina.com.cn": 300,
   "www.szse.cn": 300,
   "query.sse.com.cn": 300,
   "www.csindex.com.cn": 300,
@@ -35,6 +37,8 @@ export const DEFAULT_HOST_INTERVALS: Record<string, number> = {
 export const DEFAULT_HOST_CONCURRENCY: Record<string, number> = {
   "web.ifzq.gtimg.cn": 1,
   "push2his.eastmoney.com": 1,
+  "money.finance.sina.com.cn": 1,
+  "finance.sina.com.cn": 2,
   "www.szse.cn": 1,
   "query.sse.com.cn": 1,
   "www.chinamoney.com.cn": 2,
@@ -151,8 +155,8 @@ export class Http {
     }
     s.active++;
     const base = this.cfg.hostIntervals[host] ?? this.cfg.minIntervalMs;
-    // 有专门节奏的域名加 0–50% 随机抖动，避免机械的固定间隔
-    const interval = this.cfg.hostIntervals[host] ? base * (1 + Math.random() * 0.5) : base;
+    // 有专门节奏的域名加 0–100% 随机抖动（日 K 1500ms → 随机 1.5s–3.0s），避免机械固定间隔触发风控
+    const interval = this.cfg.hostIntervals[host] ? base * (1 + Math.random()) : base;
     const wait = s.lastStart + interval - Date.now();
     s.lastStart = Math.max(Date.now(), s.lastStart + interval);
     if (wait > 0) await sleep(wait);

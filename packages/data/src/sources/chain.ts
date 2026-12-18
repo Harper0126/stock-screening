@@ -52,7 +52,12 @@ const OUTCOME_TEXT: Record<Attempt["outcome"], string> = {
   error: "出错",
 };
 
-const LABEL: Record<SourceId, string> = { eastmoney: "东财", tencent: "腾讯", csindex: "中证官网" };
+const LABEL: Record<SourceId, string> = {
+  eastmoney: "东财",
+  tencent: "腾讯",
+  csindex: "中证官网",
+  sina: "新浪",
+};
 
 /** 「东财 出错（HTTP 500）；腾讯 被风控暂停」 */
 export function summarizeAttempts(attempts: readonly Attempt[]): string {
