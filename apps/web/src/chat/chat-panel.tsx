@@ -23,7 +23,7 @@ import {
   IconAI,
 } from "../components/icons.tsx";
 import { Callout, cx, IconButton, Info, Popover } from "../components/ui.tsx";
-import { api } from "../lib/api.ts";
+import { api, withBase } from "../lib/api.ts";
 import { dateTime } from "../lib/format.ts";
 import {
   CompareCard,
@@ -388,7 +388,7 @@ function ChatBody({
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
-        api: "/api/chat",
+        api: withBase("/api/chat"),
         prepareSendMessagesRequest: ({ messages }) => {
           const context = nextCtx.current ?? ctxRef.current;
           nextCtx.current = null;

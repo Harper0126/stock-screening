@@ -60,7 +60,7 @@ import {
   Th,
   Button,
 } from "../components/ui.tsx";
-import { api } from "../lib/api.ts";
+import { api, withBase } from "../lib/api.ts";
 import { provenanceValue } from "../lib/data-status.ts";
 import { money, NA, num, pct, REASON_TEXT, REJECT_TEXT, tone } from "../lib/format.ts";
 import { usePageTitle } from "../lib/title.ts";
@@ -486,7 +486,7 @@ export function RunPage() {
           {r.kind !== "reproduce" && <VerifyBadge v={r.verify} paused={computePausedNote(r)} />}
           {r.cardHash && (
             <TextLink
-              href={`/api/runs/${r.id}/card`}
+              href={withBase(`/api/runs/${r.id}/card`)}
               download={`ivan-run-${r.id}.json`}
               icon={IconDownload}
             >

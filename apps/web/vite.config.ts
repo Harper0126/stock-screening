@@ -69,6 +69,7 @@ function cfWebAnalytics(spec = process.env.CF_WEB_ANALYTICS?.trim()): Plugin {
 }
 
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH || "/",
   plugins: [react(), tailwindcss(), versionFile(), cfWebAnalytics()],
   define: { __APP_COMMIT__: JSON.stringify(commit) },
   server: {

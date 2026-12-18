@@ -4,6 +4,7 @@
  * （输入框里可能有没保存的内容）；读不到就不说话。比较和节流在 lib/new-version.ts。
  */
 import { useEffect, useState } from "react";
+import { withBase } from "../lib/api.ts";
 import { createVersionCheck, VERSION_CHECK_EVERY_MS } from "../lib/new-version.ts";
 import { Toast } from "./ui.tsx";
 
@@ -14,7 +15,7 @@ declare const __APP_COMMIT__: string | null;
 const CURRENT = import.meta.env.PROD ? __APP_COMMIT__ : null;
 
 async function loadVersion(): Promise<unknown> {
-  const res = await fetch("/version.json", { cache: "no-store" });
+  const res = await fetch(withBase("/version.json"), { cache: "no-store" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

@@ -17,6 +17,7 @@ import { IconArrowRight } from "./components/icons.tsx";
 import { Layout } from "./components/layout.tsx";
 import { NewVersionPrompt } from "./components/new-version.tsx";
 import { InkArt } from "./components/ui.tsx";
+import { APP_BASE } from "./lib/api.ts";
 import { applyTheme, readThemePref } from "./lib/theme.ts";
 
 // 手动选过主题的，启动时就套上，避免闪一下
@@ -64,41 +65,50 @@ function Boot() {
   return <div className="min-h-dvh bg-page" aria-busy="true" />;
 }
 
-const router = createBrowserRouter([
-  {
-    path: "/login",
-    lazy: page(() => import("./pages/auth.tsx"), "LoginPage"),
-    hydrateFallbackElement: <Boot />,
-  },
-  {
-    path: "/register",
-    lazy: page(() => import("./pages/auth.tsx"), "RegisterPage"),
-    hydrateFallbackElement: <Boot />,
-  },
-  {
-    path: "/apply",
-    lazy: page(() => import("./pages/auth.tsx"), "ApplyPage"),
-    hydrateFallbackElement: <Boot />,
-  },
-  {
-    path: "/",
-    element: <Layout />,
-    errorElement: <RouteError />,
-    hydrateFallbackElement: <Boot />,
-    children: [
-      { index: true, lazy: page(() => import("./pages/dashboard.tsx"), "DashboardPage") },
-      { path: "strategies", lazy: page(() => import("./pages/strategies.tsx"), "StrategiesPage") },
-      { path: "strategies/:id", lazy: page(() => import("./pages/strategy.tsx"), "StrategyPage") },
-      { path: "runs/:id", lazy: page(() => import("./pages/run.tsx"), "RunPage") },
-      { path: "trackings/:id", lazy: page(() => import("./pages/tracking.tsx"), "TrackingPage") },
-      { path: "signals", lazy: page(() => import("./pages/signals.tsx"), "SignalsPage") },
-      { path: "admin", lazy: page(() => import("./pages/admin.tsx"), "AdminPage") },
-      { path: "chat", lazy: page(() => import("./pages/chat.tsx"), "ChatPage") },
-      { path: "chat/:threadId", lazy: page(() => import("./pages/chat.tsx"), "ChatPage") },
-      { path: "*", element: <NotFound /> },
-    ],
-  },
-]);
+const router = createBrowserRouter(
+  [
+    {
+      path: "/login",
+      lazy: page(() => import("./pages/auth.tsx"), "LoginPage"),
+      hydrateFallbackElement: <Boot />,
+    },
+    {
+      path: "/register",
+      lazy: page(() => import("./pages/auth.tsx"), "RegisterPage"),
+      hydrateFallbackElement: <Boot />,
+    },
+    {
+      path: "/apply",
+      lazy: page(() => import("./pages/auth.tsx"), "ApplyPage"),
+      hydrateFallbackElement: <Boot />,
+    },
+    {
+      path: "/",
+      element: <Layout />,
+      errorElement: <RouteError />,
+      hydrateFallbackElement: <Boot />,
+      children: [
+        { index: true, lazy: page(() => import("./pages/dashboard.tsx"), "DashboardPage") },
+        {
+          path: "strategies",
+          lazy: page(() => import("./pages/strategies.tsx"), "StrategiesPage"),
+        },
+        {
+          path: "strategies/:id",
+          lazy: page(() => import("./pages/strategy.tsx"), "StrategyPage"),
+        },
+        { path: "runs/:id", lazy: page(() => import("./pages/run.tsx"), "RunPage") },
+        { path: "trackings/:id", lazy: page(() => import("./pages/tracking.tsx"), "TrackingPage") },
+        { path: "signals", lazy: page(() => import("./pages/signals.tsx"), "SignalsPage") },
+        { path: "admin", lazy: page(() => import("./pages/admin.tsx"), "AdminPage") },
+        { path: "chat", lazy: page(() => import("./pages/chat.tsx"), "ChatPage") },
+        { path: "chat/:threadId", lazy: page(() => import("./pages/chat.tsx"), "ChatPage") },
+        { path: "*", element: <NotFound /> },
+      ],
+    },
+  ],
+  { basename: APP_BASE || undefined },
+);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

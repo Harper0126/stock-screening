@@ -18,7 +18,7 @@ import {
   ListSkeleton,
   type Tone,
 } from "../components/ui.tsx";
-import { api } from "../lib/api.ts";
+import { api, withBase } from "../lib/api.ts";
 import {
   LEDGER_BREAK_TEXT,
   ledgerKindText,
@@ -74,7 +74,7 @@ function Toolbar({ trackingId }: { trackingId: string }) {
           variant="ghost"
           icon={IconDownload}
           // 服务端用 Content-Disposition: attachment 返回，浏览器直接下载、不离开页面
-          onClick={() => window.location.assign(`/api/trackings/${trackingId}/export`)}
+          onClick={() => window.location.assign(withBase(`/api/trackings/${trackingId}/export`))}
         >
           导出（JSON）
         </Button>

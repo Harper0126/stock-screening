@@ -11,8 +11,13 @@ export class ApiError extends Error {
   }
 }
 
+export const APP_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+export function withBase(path: string): string {
+  return path.startsWith("/") ? `${APP_BASE}${path}` : path;
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(path, {
+  const res = await fetch(withBase(path), {
     method,
     credentials: "same-origin",
     headers: body === undefined ? {} : { "content-type": "application/json" },
@@ -30,12 +35,12 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       (data as { error?: string; errors?: string[] })?.error ??
       (data as { errors?: string[] })?.errors?.join("；") ??
       `请求失败（${res.status}）`;
-    if (
-      res.status === 401 &&
-      !location.pathname.startsWith("/login") &&
-      !location.pathname.startsWith("/register")
-    ) {
-      location.href = `/login?next=${encodeURIComponent(location.pathname)}`;
+    const relPath =
+      APP_BASE && location.pathname.startsWith(APP_BASE)
+        ? location.pathname.slice(APP_BASE.length) || "/"
+        : location.pathname;
+    if (res.status === 401 && !relPath.startsWith("/login") && !relPath.startsWith("/register")) {
+      location.href = `${APP_BASE}/login?next=${encodeURIComponent(relPath)}`;
     }
     throw new ApiError(res.status, msg, data);
   }
